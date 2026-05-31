@@ -1,0 +1,129 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tactical-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tactical_wargame}
+      POSTGRES_USER: ${POSTGRES_USER:-tactical}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tactical123}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./backend/src/main/resources/db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tactical"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tactical-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: tactical-redis
+    command: redis-server --requirepass ${REDIS_PASSWORD:-redis123} --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tactical-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: tactical-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-docker}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-tactical_wargame}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-tactical}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-tactical123}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-redis123}
+      JWT_SECRET: ${JWT_SECRET:-your-super-secret-key-for-jwt-token-generation-must-be-at-least-256-bits}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend/logs:/app/logs
+    networks:
+      - tactical-network
+
+  ai-bot:
+    build:
+      context: ./ai-bot
+      dockerfile: Dockerfile
+    container_name: tactical-ai-bot
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-docker}
+      BACKEND_WS_URL: ws://backend:8080/ws
+      AI_BOT_MAX_INSTANCES: ${AI_BOT_MAX_INSTANCES:-20}
+      AI_BOT_DECISION_TIMEOUT_MS: ${AI_BOT_DECISION_TIMEOUT_MS:-3000}
+    ports:
+      - "8081:8081"
+    depends_on:
+      - backend
+    volumes:
+      - ./ai-bot/logs:/app/logs
+    networks:
+      - tactical-network
+
+  replay-engine:
+    build:
+      context: ./replay-engine
+      dockerfile: Dockerfile
+    container_name: tactical-replay-engine
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-docker}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-tactical_wargame}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-tactical}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-tactical123}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-redis123}
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./replay-engine/logs:/app/logs
+      - ./replay-engine/exports:/app/exports
+    networks:
+      - tactical-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: tactical-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - tactical-network
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  tactical-network:
+    driver: bridge

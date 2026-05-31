@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply bg-game-dark text-game-text;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  #root {
+    width: 100vw;
+    height: 100vh;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-game-dark;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-game-border rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-game-text-muted;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    @apply bg-game-primary cursor-pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    @apply bg-game-primary border-0 cursor-pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+
+  input[type="checkbox"] {
+    @apply cursor-pointer;
+  }
+
+  button {
+    @apply focus:outline-none focus:ring-2 focus:ring-game-primary/50;
+  }
+}
+
+@layer components {
+  .game-panel {
+    @apply bg-game-panel border border-game-border rounded-lg;
+  }
+
+  .game-button {
+    @apply px-4 py-2 bg-game-primary hover:bg-game-secondary text-white rounded-lg font-medium transition-colors duration-200;
+  }
+
+  .game-button-secondary {
+    @apply px-4 py-2 bg-game-dark border border-game-border text-game-text rounded-lg font-medium hover:bg-game-border/30 transition-colors duration-200;
+  }
+
+  .game-input {
+    @apply w-full px-4 py-2 bg-game-dark border border-game-border rounded-lg text-game-text placeholder-game-text-muted focus:outline-none focus:border-game-primary transition-colors;
+  }
+
+  .game-tooltip {
+    @apply absolute px-2 py-1 bg-game-panel border border-game-border rounded text-xs text-game-text z-50 pointer-events-none shadow-lg;
+  }
+
+  .health-bar {
+    @apply h-1.5 bg-game-dark rounded-full overflow-hidden;
+  }
+
+  .health-bar-fill {
+    @apply h-full transition-all duration-300 rounded-full;
+  }
+
+  .unit-badge {
+    @apply absolute -top-1 -right-1 w-4 h-4 rounded-full text-xs flex items-center justify-center font-bold;
+  }
+
+  .glow-effect {
+    animation: glow 2s ease-in-out infinite;
+  }
+
+  .pulse-slow {
+    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+
+@layer utilities {
+  .text-shadow {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  .text-shadow-lg {
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+  }
+
+  .glass-effect {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(59, 130, 246, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}

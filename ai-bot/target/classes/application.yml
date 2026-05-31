@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: tactical-wargame-ai-bot
+  profiles:
+    active: default
+
+server:
+  port: 8082
+
+ai-bot:
+  bot:
+    max-instances: 20
+    decision-timeout-ms: 3000
+    cleanup-interval-ms: 60000
+
+  difficulty:
+    easy:
+      randomness-factor: 0.8
+      look-ahead-depth: 1
+      aggression-level: 0.3
+      defense-level: 0.4
+    medium:
+      randomness-factor: 0.4
+      look-ahead-depth: 2
+      aggression-level: 0.6
+      defense-level: 0.6
+    hard:
+      randomness-factor: 0.1
+      look-ahead-depth: 3
+      aggression-level: 0.8
+      defense-level: 0.8
+
+  heuristic:
+    unit-value-weight: 1.0
+    terrain-advantage-weight: 0.8
+    distance-weight: 0.6
+    health-weight: 0.9
+    team-coordination-weight: 0.5
+
+  pathfinding:
+    default-terrain-cost: 1.0
+    max-iterations: 10000
+
+  websocket:
+    server-url: ws://localhost:8080/ws/game
+    reconnect-attempts: 5
+    reconnect-delay-ms: 3000
+    connection-timeout-ms: 10000
+
+  performance:
+    monitor-enabled: true
+    metrics-interval-ms: 5000
+    max-decision-history: 1000
+    slow-decision-threshold-ms: 1000
+
+  scheduling:
+    thread-pool-size: 20
+    queue-capacity: 100
+
+logging:
+  level:
+    com.tacticalwargame.ai: INFO
+    com.tacticalwargame.ai.decision: DEBUG

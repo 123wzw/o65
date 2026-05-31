@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: replay-engine
+  datasource:
+    url: jdbc:postgresql://localhost:5432/tactical_wargame
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+server:
+  port: 8083
+
+replay:
+  engine:
+    max-sessions: 100
+    session-timeout-minutes: 30
+    default-speed: 1.0
+    min-speed: 0.25
+    max-speed: 8.0
+    snapshot-interval-events: 100
+    page-size: 500
+    event-cache-size: 10000
+    enable-reverse-playback: true
+    key-event-types:
+      - UNIT_KILLED
+      - TERRITORY_CAPTURED
+      - OBJECTIVE_COMPLETED
+      - VICTORY_DECLARED
+  websocket:
+    endpoint: /ws/replay
+    heartbeat-interval: 30000
+  export:
+    temp-directory: /tmp/replay-exports
+    max-export-size: 500MB
+  video:
+    enabled: false
+    ffmpeg-path: /usr/bin/ffmpeg
+    default-fps: 30
+    default-resolution: 1920x1080
+
+axon:
+  serializer:
+    general: jackson
+    events: jackson
+    messages: jackson
+
+logging:
+  level:
+    com.tacticalwargame.replay: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: WARN
